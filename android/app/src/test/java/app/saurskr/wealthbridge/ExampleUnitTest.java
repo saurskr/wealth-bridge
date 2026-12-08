@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package app.saurskr.wealthbridge;
 
 import static org.junit.Assert.*;
 

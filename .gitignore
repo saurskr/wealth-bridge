@@ -13,3 +13,8 @@ dist-demo
 public/av-snapshot.json
 release
 dist-nodefault
+
+# Android release signing: never commit
+android/keystore.properties
+*.jks
+*.keystore

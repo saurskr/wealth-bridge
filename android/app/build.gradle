@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// Release signing: values come from environment variables or an untracked
+// android/keystore.properties file. Nothing secret is ever committed.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def signingValue = { String key, String envName ->
+    System.getenv(envName) ?: keystoreProps.getProperty(key)
+}
+def releaseStoreFile = signingValue('storeFile', 'WB_KEYSTORE_FILE')
+
 android {
     namespace = "app.saurskr.wealthbridge"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,9 +28,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'WB_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'WB_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'WB_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            if (releaseStoreFile) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
